@@ -1,13 +1,6 @@
 # Carteira Financeira - Fluxo Verde
 
-Interface completa de carteira financeira com cadastro, autenticação JWT, depósito, transferência e reversão de transações. O saldo é armazenado em centavos (inteiro) para evitar erros de arredondamento e seguir boas práticas do setor financeiro.
-
-## Funcionalidades
-- Cadastro e autenticação JWT
-- Depósito e transferência com validação de saldo
-- Reversão de operações por inconsistência ou solicitação do usuário
-- Histórico completo das transações
-- Frontend responsivo com menus desktop/mobile, tema verde, ícones e alertas com SweetAlert2
+Interface completa de carteira financeira com cadastro, autenticação, depósito, transferência e reversão de transações.
 
 ## Instalação e Execução
 
@@ -31,10 +24,21 @@ php artisan jwt:secret
 php artisan migrate --seed
 ```
 
-### 3. Variáveis de ambiente (frontend)
-Opcional:
+### 4. Variáveis de ambiente (frontend)
+No container do frontend:
 ```sh
+docker exec -it c_financeira_frontend sh
+```
+Dentro do container:
+```sh
+cp .env.example .env
 VITE_API_URL=http://localhost:8080/api
+```
+
+### 3. Fila de emails (backend)
+Em outro terminal:
+```sh
+docker exec -it c_financeira_backend php artisan queue:work
 ```
 
 ## Acessos
@@ -45,6 +49,13 @@ VITE_API_URL=http://localhost:8080/api
 ## Credenciais de Seed
 - `alice@carteira.test` / `password`
 - `bruno@carteira.test` / `password`
+
+## Funcionalidades (resumo)
+- Cadastro e autenticação JWT
+- Depósito e transferência com validação de saldo
+- Reversão de transações
+- Histórico completo de movimentações
+- Envio de comprovante por e-mail (assíncrono)
 
 ## Endpoints principais
 
