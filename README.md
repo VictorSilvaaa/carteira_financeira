@@ -2,6 +2,8 @@
 
 Interface completa de carteira financeira com cadastro, autenticação, depósito, transferência e reversão de transações.
 
+![Fluxo Verde](fluxo_verde_print.jpeg)
+
 ## Instalação e Execução
 
 ### 1. Subir com Docker
@@ -59,6 +61,8 @@ docker exec -it c_financeira_backend php artisan queue:work
 
 ## Endpoints principais
 
+- Na pasta postman tem o arquivo de rotas que pode ser importado.
+
 ### Autenticação
 - `POST /api/auth/register`
 - `POST /api/auth/login`
@@ -71,8 +75,3 @@ docker exec -it c_financeira_backend php artisan queue:work
 - `POST /api/wallet/transfer`
 - `GET /api/wallet/transactions`
 - `POST /api/wallet/transactions/{transactionId}/reverse`
-
-## Observações
-- Controllers sem lógica de negócio; serviços e repositórios com interfaces.
-- Validações via Form Requests.
-- Respostas com códigos HTTP usando constantes do Laravel.
