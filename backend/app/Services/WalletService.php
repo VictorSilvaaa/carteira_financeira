@@ -5,6 +5,8 @@ namespace App\Services;
 use App\DTOs\DepositDTO;
 use App\DTOs\ReversalDTO;
 use App\DTOs\TransferDTO;
+use App\Enums\TransactionStatus;
+use App\Enums\TransactionType;
 use App\Exceptions\BusinessRuleException;
 use App\Interfaces\Repositories\TransactionRepositoryInterface;
 use App\Interfaces\Repositories\UserRepositoryInterface;
@@ -43,8 +45,8 @@ class WalletService implements WalletServiceInterface
             $this->wallets->save($wallet);
 
             return $this->transactions->create([
-                'type' => Transaction::TYPE_DEPOSIT,
-                'status' => Transaction::STATUS_COMPLETED,
+                'type' => TransactionType::DEPOSIT,
+                'status' => TransactionStatus::COMPLETED,
                 'amount_cents' => $dto->amount_cents,
                 'to_user_id' => $user->id,
                 'description' => $dto->description,
@@ -84,8 +86,8 @@ class WalletService implements WalletServiceInterface
             $this->wallets->save($recipientWallet);
 
             return $this->transactions->create([
-                'type' => Transaction::TYPE_TRANSFER,
-                'status' => Transaction::STATUS_COMPLETED,
+                'type' => TransactionType::TRANSFER,
+                'status' => TransactionStatus::COMPLETED,
                 'amount_cents' => $dto->amount_cents,
                 'from_user_id' => $user->id,
                 'to_user_id' => $recipient->id,
@@ -107,7 +109,7 @@ class WalletService implements WalletServiceInterface
                 throw new BusinessRuleException('Transação não encontrada.', Response::HTTP_NOT_FOUND);
             }
 
-            if ($transaction->type === Transaction::TYPE_REVERSAL) {
+            if ($transaction->type === TransactionType::REVERSAL) {
                 throw new BusinessRuleException('Não é possível reverter uma reversão.', Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
@@ -123,8 +125,8 @@ class WalletService implements WalletServiceInterface
             $this->applyReversal($transaction);
 
             $reversal = $this->transactions->create([
-                'type' => Transaction::TYPE_REVERSAL,
-                'status' => Transaction::STATUS_COMPLETED,
+                'type' => TransactionType::REVERSAL,
+                'status' => TransactionStatus::COMPLETED,
                 'amount_cents' => $transaction->amount_cents,
                 'from_user_id' => $transaction->to_user_id,
                 'to_user_id' => $transaction->from_user_id,
@@ -132,7 +134,7 @@ class WalletService implements WalletServiceInterface
                 'description' => $dto->reason,
             ]);
 
-            $transaction->status = Transaction::STATUS_REVERSED;
+            $transaction->status = TransactionStatus::REVERSED;
             $transaction->reversal_transaction_id = $reversal->id;
             $transaction->reversed_at = now();
             $this->transactions->save($transaction);
@@ -143,7 +145,7 @@ class WalletService implements WalletServiceInterface
 
     protected function applyReversal(Transaction $transaction): void
     {
-        if ($transaction->type === Transaction::TYPE_DEPOSIT) {
+        if ($transaction->type === TransactionType::DEPOSIT) {
             $wallet = $this->wallets->lockByUserId($transaction->to_user_id)
                 ?? $this->wallets->createForUser($transaction->to_user_id);
             $wallet->balance_cents -= $transaction->amount_cents;
@@ -151,7 +153,7 @@ class WalletService implements WalletServiceInterface
             return;
         }
 
-        if ($transaction->type === Transaction::TYPE_TRANSFER) {
+        if ($transaction->type === TransactionType::TRANSFER) {
             $walletIds = [$transaction->from_user_id, $transaction->to_user_id];
             sort($walletIds);
 

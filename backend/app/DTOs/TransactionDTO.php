@@ -11,8 +11,8 @@ class TransactionDTO
     {
         return [
             'id' => $transaction->id,
-            'type' => $transaction->type,
-            'status' => $transaction->status,
+            'type' => $transaction->type->value,
+            'status' => $transaction->status->value,
             'amount_cents' => $transaction->amount_cents,
             'amount' => Money::toDecimal($transaction->amount_cents),
             'from_user' => $transaction->fromUser ? [

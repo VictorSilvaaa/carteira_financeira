@@ -2,19 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\TransactionStatus;
+use App\Enums\TransactionType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
     use HasFactory;
-
-    public const TYPE_DEPOSIT = 'deposit';
-    public const TYPE_TRANSFER = 'transfer';
-    public const TYPE_REVERSAL = 'reversal';
-
-    public const STATUS_COMPLETED = 'completed';
-    public const STATUS_REVERSED = 'reversed';
 
     protected $fillable = [
         'type',
@@ -31,6 +26,8 @@ class Transaction extends Model
     protected $casts = [
         'amount_cents' => 'integer',
         'reversed_at' => 'datetime',
+        'type' => TransactionType::class,
+        'status' => TransactionStatus::class,
     ];
 
     public function fromUser()
