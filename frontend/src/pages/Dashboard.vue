@@ -30,72 +30,14 @@
           </div>
           <v-row>
             <v-col cols="12" md="6">
-              <v-form @submit.prevent="handleDeposit">
-                <div class="text-subtitle-2 font-weight-bold mb-3">Depósito</div>
-                <v-text-field
-                  v-model="depositForm.amount"
-                  label="Valor (ex: 120.00)"
-                  prepend-inner-icon="mdi-cash-plus"
-                  :error-messages="depositErrors.amount"
-                  variant="outlined"
-                  density="comfortable"
-                />
-                <v-text-field
-                  v-model="depositForm.description"
-                  label="Descrição (opcional)"
-                  prepend-inner-icon="mdi-text"
-                  :error-messages="depositErrors.description"
-                  variant="outlined"
-                  density="comfortable"
-                />
-                <v-btn
-                  color="primary"
-                  type="submit"
-                  block
-                  :loading="depositLoading"
-                  prepend-icon="mdi-plus-circle"
-                >
-                  Depositar
-                </v-btn>
-              </v-form>
+              <DepositForm
+                @success="loadData"
+              />
             </v-col>
             <v-col cols="12" md="6">
-              <v-form @submit.prevent="handleTransfer">
-                <div class="text-subtitle-2 font-weight-bold mb-3">Transferência</div>
-                <v-text-field
-                  v-model="transferForm.recipient_email"
-                  label="E-mail do destinatário"
-                  prepend-inner-icon="mdi-email-send-outline"
-                  :error-messages="transferErrors.recipient_email"
-                  variant="outlined"
-                  density="comfortable"
-                />
-                <v-text-field
-                  v-model="transferForm.amount"
-                  label="Valor (ex: 80.00)"
-                  prepend-inner-icon="mdi-swap-horizontal"
-                  :error-messages="transferErrors.amount"
-                  variant="outlined"
-                  density="comfortable"
-                />
-                <v-text-field
-                  v-model="transferForm.description"
-                  label="Descrição (opcional)"
-                  prepend-inner-icon="mdi-text"
-                  :error-messages="transferErrors.description"
-                  variant="outlined"
-                  density="comfortable"
-                />
-                <v-btn
-                  color="primary"
-                  type="submit"
-                  block
-                  :loading="transferLoading"
-                  prepend-icon="mdi-send"
-                >
-                  Transferir
-                </v-btn>
-              </v-form>
+              <TransferForm
+                @success="loadData"
+              />
             </v-col>
           </v-row>
         </v-card>
@@ -133,7 +75,7 @@
                     {{ typeLabel(transaction.type) }}
                   </v-chip>
                 </td>
-                <td>R$ {{ formatCurrency(transaction.amount) }}</td>
+                <td>{{ formatCurrencyBRLSafe(transaction.amount) }}</td>
                 <td class="text-caption">
                   {{ participantLabel(transaction) }}
                 </td>
@@ -148,7 +90,7 @@
                 </td>
                 <td class="text-right">
                   <v-btn
-                    v-if="transaction.status !== 'reversed'"
+                    v-if="transaction.status !== 'reversed' && transaction.type !== 'reversal'"
                     size="small"
                     variant="text"
                     color="primary"
@@ -168,34 +110,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import DepositForm from '../components/DepositForm.vue'
+import TransferForm from '../components/TransferForm.vue'
 import Swal from 'sweetalert2'
 import { walletService } from '../services/walletService'
-import { depositSchema, transferSchema } from '../schemas/walletSchemas'
+import { formatCurrencyBRLSafe } from '../utils/money'
 import type { BalanceResponse, Transaction } from '../types/wallet'
 
 const balance = ref<BalanceResponse | null>(null)
 const transactions = ref<Transaction[]>([])
-const depositLoading = ref(false)
-const transferLoading = ref(false)
-
-const depositForm = reactive({
-  amount: '',
-  description: ''
-})
-
-const transferForm = reactive({
-  recipient_email: '',
-  amount: '',
-  description: ''
-})
-
-const depositErrors = ref<Record<string, string>>({})
-const transferErrors = ref<Record<string, string>>({})
-
 const formattedBalance = computed(() => {
   if (!balance.value) return 'R$ 0,00'
-  return `R$ ${formatCurrency(balance.value.balance)}`
+  return formatCurrencyBRLSafe(balance.value.balance)
 })
 
 const recentTransactions = computed(() => transactions.value.slice(0, 6))
@@ -211,89 +138,6 @@ const loadData = async () => {
       icon: 'error',
       confirmButtonColor: '#1B8F5A'
     })
-  }
-}
-
-const validateForm = async (
-  schema: any,
-  form: Record<string, string>,
-  errorsRef: typeof depositErrors
-) => {
-  try {
-    await schema.validate(form, { abortEarly: false })
-    errorsRef.value = {}
-    return true
-  } catch (err: any) {
-    const validationErrors: Record<string, string> = {}
-    err.inner?.forEach((issue: { path: string; message: string }) => {
-      validationErrors[issue.path] = issue.message
-    })
-    errorsRef.value = validationErrors
-    return false
-  }
-}
-
-const handleDeposit = async () => {
-  const isValid = await validateForm(depositSchema, depositForm, depositErrors)
-  if (!isValid) return
-
-  depositLoading.value = true
-  try {
-    await walletService.deposit({
-      amount: depositForm.amount,
-      description: depositForm.description
-    })
-    depositForm.amount = ''
-    depositForm.description = ''
-    await loadData()
-    await Swal.fire({
-      title: 'Depósito concluído',
-      text: 'Saldo atualizado com sucesso.',
-      icon: 'success',
-      confirmButtonColor: '#1B8F5A'
-    })
-  } catch (error: any) {
-    await Swal.fire({
-      title: 'Erro no depósito',
-      text: error.message || 'Não foi possível realizar o depósito.',
-      icon: 'error',
-      confirmButtonColor: '#1B8F5A'
-    })
-  } finally {
-    depositLoading.value = false
-  }
-}
-
-const handleTransfer = async () => {
-  const isValid = await validateForm(transferSchema, transferForm, transferErrors)
-  if (!isValid) return
-
-  transferLoading.value = true
-  try {
-    await walletService.transfer({
-      recipient_email: transferForm.recipient_email,
-      amount: transferForm.amount,
-      description: transferForm.description
-    })
-    transferForm.recipient_email = ''
-    transferForm.amount = ''
-    transferForm.description = ''
-    await loadData()
-    await Swal.fire({
-      title: 'Transferência enviada',
-      text: 'Seu saldo foi atualizado.',
-      icon: 'success',
-      confirmButtonColor: '#1B8F5A'
-    })
-  } catch (error: any) {
-    await Swal.fire({
-      title: 'Erro na transferência',
-      text: error.message || 'Não foi possível transferir.',
-      icon: 'error',
-      confirmButtonColor: '#1B8F5A'
-    })
-  } finally {
-    transferLoading.value = false
   }
 }
 
@@ -345,11 +189,6 @@ const participantLabel = (transaction: Transaction) => {
   if (transaction.type === 'deposit') return transaction.to_user?.email || '-'
   if (transaction.type === 'transfer') return `${transaction.from_user?.email} → ${transaction.to_user?.email}`
   return 'Reversão automática'
-}
-
-const formatCurrency = (value: string) => {
-  const amount = Number(value)
-  return amount.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 onMounted(() => {

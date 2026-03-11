@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { authService } from '../services/authService'
 import type { AuthResponse, LoginPayload, RegisterPayload, User } from '../types/auth'
+import router from '@/router'
 
 const TOKEN_KEY = 'wallet_token'
 const USER_KEY = 'wallet_user'
@@ -57,6 +58,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = null
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem(USER_KEY)
+      router.push('/login')
     }
   }
 })

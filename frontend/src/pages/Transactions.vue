@@ -35,7 +35,7 @@
                     {{ typeLabel(transaction.type) }}
                   </v-chip>
                 </td>
-                <td>R$ {{ formatCurrency(transaction.amount) }}</td>
+                <td>{{ formatCurrencyBRLSafe(transaction.amount) }}</td>
                 <td class="text-caption">{{ participantLabel(transaction) }}</td>
                 <td>
                   <v-chip
@@ -49,7 +49,7 @@
                 <td class="text-caption">{{ formatDate(transaction.created_at) }}</td>
                 <td class="text-right">
                   <v-btn
-                    v-if="transaction.status !== 'reversed'"
+                    v-if="transaction.status !== 'reversed' && transaction.type !== 'reversal'"
                     size="small"
                     variant="text"
                     color="primary"
@@ -72,6 +72,7 @@
 import { onMounted, ref } from 'vue'
 import Swal from 'sweetalert2'
 import { walletService } from '../services/walletService'
+import { formatCurrencyBRLSafe } from '../utils/money'
 import type { Transaction } from '../types/wallet'
 
 const transactions = ref<Transaction[]>([])
@@ -137,11 +138,6 @@ const participantLabel = (transaction: Transaction) => {
   if (transaction.type === 'deposit') return transaction.to_user?.email || '-'
   if (transaction.type === 'transfer') return `${transaction.from_user?.email} → ${transaction.to_user?.email}`
   return 'Reversão automática'
-}
-
-const formatCurrency = (value: string) => {
-  const amount = Number(value)
-  return amount.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 const formatDate = (value: string) => {

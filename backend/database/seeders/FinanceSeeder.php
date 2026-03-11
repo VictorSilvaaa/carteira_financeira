@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\TransactionStatus;
+use App\Enums\TransactionType;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Wallet;
@@ -33,24 +35,24 @@ class FinanceSeeder extends Seeder
         );
 
         Transaction::firstOrCreate([
-            'type' => Transaction::TYPE_DEPOSIT,
+            'type' => TransactionType::DEPOSIT,
             'to_user_id' => $alice->id,
             'amount_cents' => $aliceWallet->balance_cents,
         ], [
-            'type' => Transaction::TYPE_DEPOSIT,
-            'status' => Transaction::STATUS_COMPLETED,
+            'type' => TransactionType::DEPOSIT,
+            'status' => TransactionStatus::COMPLETED,
             'amount_cents' => $aliceWallet->balance_cents,
             'to_user_id' => $alice->id,
             'description' => 'Depósito inicial',
         ]);
 
         Transaction::firstOrCreate([
-            'type' => Transaction::TYPE_DEPOSIT,
+            'type' => TransactionType::DEPOSIT,
             'to_user_id' => $bob->id,
             'amount_cents' => $bobWallet->balance_cents,
         ], [
-            'type' => Transaction::TYPE_DEPOSIT,
-            'status' => Transaction::STATUS_COMPLETED,
+            'type' => TransactionType::DEPOSIT,
+            'status' => TransactionStatus::COMPLETED,
             'amount_cents' => $bobWallet->balance_cents,
             'to_user_id' => $bob->id,
             'description' => 'Depósito inicial',

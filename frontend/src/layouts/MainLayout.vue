@@ -76,7 +76,7 @@ const display = useDisplay()
 const auth = useAuthStore()
 
 const items = [
-  { title: 'Início', icon: 'mdi-home', to: '/' },
+  { title: 'Início', icon: 'mdi-home', to: '/', guestOnly: true },
   { title: 'Entrar', icon: 'mdi-login', to: '/login', guestOnly: true },
   { title: 'Cadastrar', icon: 'mdi-account-plus', to: '/register', guestOnly: true },
   { title: 'Dashboard', icon: 'mdi-chart-areaspline', to: '/dashboard', authOnly: true },
