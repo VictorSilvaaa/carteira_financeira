@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+  # Backend Laravel
+  c_financeira_backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: c_financeira_backend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www
+    networks:
+      - app-network
+    depends_on:
+      - c_financeira_db
+
+  # Frontend Vue.js
+  c_financeira_frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: c_financeira_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - app-network
+
+  # Banco MySQL
+  c_financeira_db:
+    image: mysql:8.0
+    container_name: c_financeira_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  # Emails
+  c_financeira_mailhog:
+    image: mailhog/mailhog
+    container_name: c_financeira_mailhog
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # Interface web
+      - "1025:1025"   # Porta SMTP
+    networks:
+      - app-network
+      
+networks:
+  app-network:
+
+volumes:
+  db_data:

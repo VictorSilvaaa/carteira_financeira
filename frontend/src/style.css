@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #10251a;
+  background-color: #f4f8f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --wallet-primary: #1b8f5a;
+  --wallet-primary-dark: #0c6b47;
+  --wallet-accent: #56c271;
+  --wallet-ink: #0d2218;
+  --wallet-muted: #6b7c70;
+  --wallet-card: rgba(255, 255, 255, 0.88);
+  --wallet-border: rgba(27, 143, 90, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(86, 194, 113, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(27, 143, 90, 0.12), transparent 40%),
+    linear-gradient(120deg, #f5faf7 0%, #e8f3ee 100%);
+  color: var(--wallet-ink);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.glass-card {
+  background: var(--wallet-card);
+  border: 1px solid var(--wallet-border);
+  box-shadow: 0 18px 45px rgba(13, 34, 24, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.fade-up {
+  animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.soft-pill {
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: rgba(27, 143, 90, 0.12);
+  color: var(--wallet-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
